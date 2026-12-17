@@ -7,8 +7,7 @@ export class CI extends WorkflowEntrypoint {
 
 		const installStart = Date.now();
 		const install = await step.runner("install", {"retries":{"limit":0,"delay":"1 second"},"timeout":"8 minutes"}, {
-			command: "cd repo && corepack enable && pnpm install --ignore-workspace --config.strict-dep-builds=false",
-			env: {"COREPACK_ENABLE_DOWNLOAD_PROMPT":"0","CI":"true"},
+			command: "cd repo && npm install --no-audit --no-fund --legacy-peer-deps",
 			inputs: [checkout],
 			outputs: { modules: "repo/node_modules" },
 			instanceSize: "standard-3",
@@ -20,7 +19,6 @@ export class CI extends WorkflowEntrypoint {
 			const t0 = Date.now();
 			const res = await step.runner(name, {"retries":{"limit":0,"delay":"1 second"}}, {
 				command,
-			env: {"COREPACK_ENABLE_DOWNLOAD_PROMPT":"0","CI":"true"},
 				inputs: [checkout, install.outputs.modules],
 				instanceSize: "standard-2",
 				allowFailure: true,
@@ -36,7 +34,7 @@ export class CI extends WorkflowEntrypoint {
 		};
 
 		const checkDefs = [
-			{ name: "typecheck", command: "cd repo && corepack enable && pnpm exec tsc --noEmit" },
+			{ name: "typecheck", command: "cd repo && npx tsc --noEmit" },
 		];
 
 		const checkResults = await Promise.all(
